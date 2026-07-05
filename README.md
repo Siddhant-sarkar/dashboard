@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dashboard
 
-## Getting Started
+A personal life-tracking dashboard: habits, goals, achievements, and weekly notes — behind a single password.
 
-First, run the development server:
+Stack: Next.js (App Router) + TypeScript + Tailwind CSS + Turso (libSQL) + Vercel.
+
+## Project structure
+
+```
+app/
+  (app)/              # authenticated pages, share the nav + quick-add shell
+    page.tsx           # dashboard home ("this week" view)
+    habits/page.tsx
+    goals/page.tsx
+    achievements/page.tsx
+    layout.tsx          # bottom nav + quick-add button
+  api/                  # route handlers used by client components
+    habits/, goals/, achievements/, notes/
+  login/                # login page + server action
+  layout.tsx             # root layout (fonts, globals.css)
+components/              # UI building blocks (client components)
+lib/
+  db.ts                  # Turso client
+  session.ts             # password → signed session cookie
+  queries/                # data access layer (one file per table)
+  types.ts, dates.ts, streak.ts
+db/schema.sql             # table definitions
+scripts/init-db.ts         # runs schema.sql against your Turso database
+proxy.ts                    # Next.js 16's auth gate (formerly "middleware")
+```
+
+## 1. Create a free Turso database
+
+1. Install the Turso CLI and sign up (free tier is plenty for a single-user app):
+   ```bash
+   curl -sSfL https://get.tur.so/install.sh | bash
+   turso auth signup
+   ```
+2. Create a database:
+   ```bash
+   turso db create dashboard
+   ```
+3. Grab the connection URL and an auth token:
+   ```bash
+   turso db show dashboard --url
+   turso db tokens create dashboard
+   ```
+
+## 2. Set environment variables
+
+Copy the example file and fill in your values:
+
+```bash
+cp .env.local.example .env.local
+```
+
+```bash
+TURSO_DATABASE_URL=libsql://dashboard-yourname.turso.io
+TURSO_AUTH_TOKEN=eyJhbGciOi...
+APP_PASSWORD=choose-a-strong-password   # gates the entire site
+```
+
+## 3. Initialize the database schema
+
+```bash
+npm install
+npm run db:init
+```
+
+This runs `db/schema.sql` against your Turso database, creating tables if they don't already exist. Safe to re-run any time (e.g. after pulling schema changes).
+
+## 4. Run locally
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) — you'll be redirected to `/login` and prompted for `APP_PASSWORD`. After logging in, a signed session cookie keeps you in for 30 days.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 5. Deploy to Vercel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Push this repo to GitHub (or your git host of choice).
+2. Import the project in [Vercel](https://vercel.com/new).
+3. Add the same three environment variables (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `APP_PASSWORD`) in the Vercel project settings.
+4. Deploy. Vercel's free tier is sufficient for a single-user app.
 
-## Learn More
+You only need to run `npm run db:init` once per database — Vercel deployments reuse the same Turso database, they don't need to run it themselves.
 
-To learn more about Next.js, take a look at the following resources:
+## Notes for extending this yourself
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- All mutations go through `app/api/*` route handlers, which call functions in `lib/queries/*`. Add new tables by adding to `db/schema.sql`, a matching query module, and route handlers.
+- Auth is intentionally minimal: one password, one signed cookie (`lib/session.ts`), checked in `proxy.ts` for every route and again in `lib/api-auth.ts` for defense-in-depth in API routes.
+- The habit "streak" and history heatmap (`lib/streak.ts`, `components/HabitHeatmap.tsx`) are computed from `habit_logs` on the fly — there's no separate streak column to keep in sync.

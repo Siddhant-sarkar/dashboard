@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc *)",
+      "Bash(rm -f local.db*)",
+      "Bash(TURSO_DATABASE_URL=file:local.db npx tsx scripts/init-db.ts)",
+      "Bash(APP_PASSWORD=test TURSO_DATABASE_URL=file:local.db npm run build)",
+      "Bash(ls -la local.db* 2>&1; rm -f local.db*; rm -f .env.local; rm -rf .next; ls -la | grep -E \"local.db|.env.local\")",
+      "Bash(npx eslint *)",
+      "Bash(TURSO_DATABASE_URL=file:/tmp/build-check.db npx tsx scripts/init-db.ts)",
+      "Bash(APP_PASSWORD=x TURSO_DATABASE_URL=file:/tmp/build-check.db npm run build)",
+      "Bash(npm run *)"
+    ],
+    "additionalDirectories": [
+      "/Users/sonnie/Dev/personal/dashboard",
+      "/tmp"
+    ]
+  }
+}
