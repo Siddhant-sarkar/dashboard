@@ -12,12 +12,14 @@
       "Bash(npm run *)",
       "Bash(mkdir -p \"/Users/sonnie/Dev/personal/dashboard/app/api/workouts/[id]/sets/[setId]\" \\\\ *)",
       "Bash(sed -i '' 's/\"test\"/\"asdf\"/' drive-health.mjs)",
-      "Bash(node drive-health.mjs)"
+      "Bash(node drive-health.mjs)",
+      "Bash(mkdir -p \"/Users/sonnie/Dev/personal/dashboard/app/api/time-categories/[id]\" \\\\ *)"
     ],
     "additionalDirectories": [
       "/Users/sonnie/Dev/personal/dashboard",
       "/tmp",
-      "/Users/sonnie/Dev/personal/dashboard/app/api/workouts/[id]/sets"
+      "/Users/sonnie/Dev/personal/dashboard/app/api/workouts/[id]/sets",
+      "/Users/sonnie/Dev/personal/dashboard/app/api/time-categories"
     ]
   }
 }

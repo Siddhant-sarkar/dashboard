@@ -62,3 +62,14 @@ export function daysBetween(fromISO: string, toISOStr: string): number {
   const b = new Date(y2, m2 - 1, d2).getTime();
   return Math.round((b - a) / DAY_MS);
 }
+
+/** e.g. 45 -> "45s", 125 -> "2m", 3725 -> "1h 2m" */
+export function formatDuration(totalSeconds: number): string {
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = Math.floor(totalSeconds % 60);
+
+  if (hours > 0) return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
+  if (minutes > 0) return `${minutes}m`;
+  return `${seconds}s`;
+}

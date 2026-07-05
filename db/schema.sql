@@ -107,3 +107,27 @@ CREATE TABLE IF NOT EXISTS body_measurements (
   notes TEXT,
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
+
+-- Time tracking ----------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS time_categories (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  archived INTEGER NOT NULL DEFAULT 0,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+-- Only one entry should have a NULL end_time at a time (enforced in app logic:
+-- starting a new timer stops whichever one is currently running).
+CREATE TABLE IF NOT EXISTS time_entries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  category_id INTEGER NOT NULL REFERENCES time_categories(id) ON DELETE CASCADE,
+  start_time TEXT NOT NULL, -- ISO datetime
+  end_time TEXT, -- ISO datetime, NULL while running
+  duration_seconds INTEGER, -- NULL while running
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_time_entries_category ON time_entries (category_id);
+CREATE INDEX IF NOT EXISTS idx_time_entries_start ON time_entries (start_time);

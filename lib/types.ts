@@ -100,3 +100,20 @@ export type BodyMeasurement = {
   notes: string | null;
   updatedAt: string;
 };
+
+export type TimeCategory = {
+  id: number;
+  name: string;
+  archived: boolean;
+  sortOrder: number;
+  createdAt: string;
+};
+
+export type TimeEntry = {
+  id: number;
+  categoryId: number;
+  startTime: string; // ISO datetime
+  endTime: string | null; // null while running
+  durationSeconds: number | null; // null while running
+  createdAt: string;
+};
