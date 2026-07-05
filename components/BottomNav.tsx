@@ -8,7 +8,13 @@ const LINKS = [
   { href: "/habits", label: "Habits" },
   { href: "/goals", label: "Goals" },
   { href: "/achievements", label: "Wins" },
+  { href: "/health", label: "Health" },
 ] as const;
+
+function isActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function BottomNav() {
   const pathname = usePathname();
@@ -16,12 +22,8 @@ export function BottomNav() {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white/90 backdrop-blur pb-[env(safe-area-inset-bottom)] dark:border-neutral-800 dark:bg-neutral-950/90">
       <ul className="mx-auto flex max-w-lg items-stretch">
-        {LINKS.slice(0, 2).map((link) => (
-          <NavItem key={link.href} {...link} active={pathname === link.href} />
-        ))}
-        <li className="flex-1" aria-hidden />
-        {LINKS.slice(2).map((link) => (
-          <NavItem key={link.href} {...link} active={pathname === link.href} />
+        {LINKS.map((link) => (
+          <NavItem key={link.href} {...link} active={isActive(pathname, link.href)} />
         ))}
       </ul>
     </nav>

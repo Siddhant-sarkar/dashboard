@@ -9,11 +9,15 @@
       "Bash(npx eslint *)",
       "Bash(TURSO_DATABASE_URL=file:/tmp/build-check.db npx tsx scripts/init-db.ts)",
       "Bash(APP_PASSWORD=x TURSO_DATABASE_URL=file:/tmp/build-check.db npm run build)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(mkdir -p \"/Users/sonnie/Dev/personal/dashboard/app/api/workouts/[id]/sets/[setId]\" \\\\ *)",
+      "Bash(sed -i '' 's/\"test\"/\"asdf\"/' drive-health.mjs)",
+      "Bash(node drive-health.mjs)"
     ],
     "additionalDirectories": [
       "/Users/sonnie/Dev/personal/dashboard",
-      "/tmp"
+      "/tmp",
+      "/Users/sonnie/Dev/personal/dashboard/app/api/workouts/[id]/sets"
     ]
   }
 }

@@ -44,3 +44,59 @@ export type WeeklyNote = {
   content: string;
   updatedAt: string;
 };
+
+export type WeightUnit = "lb" | "kg";
+
+export type WorkoutSet = {
+  id: number;
+  workoutId: number;
+  exerciseName: string;
+  setOrder: number;
+  weight: number | null;
+  weightUnit: WeightUnit;
+  reps: number;
+};
+
+export type Workout = {
+  id: number;
+  date: string; // YYYY-MM-DD
+  name: string | null;
+  caloriesBurned: number | null;
+  notes: string | null;
+  createdAt: string;
+  sets: WorkoutSet[];
+};
+
+export type Food = {
+  id: number;
+  name: string;
+  calories: number; // per serving
+  servingSize: string | null;
+  proteinG: number | null;
+  carbsG: number | null;
+  fatG: number | null;
+  createdAt: string;
+};
+
+export type Meal = "breakfast" | "lunch" | "dinner" | "snack";
+
+export type FoodLog = {
+  id: number;
+  foodId: number | null;
+  name: string;
+  quantity: number;
+  calories: number;
+  meal: Meal | null;
+  date: string; // YYYY-MM-DD
+  createdAt: string;
+};
+
+export type BodyMeasurement = {
+  id: number;
+  date: string; // YYYY-MM-DD
+  weight: number | null;
+  weightUnit: WeightUnit;
+  bodyFatPct: number | null;
+  notes: string | null;
+  updatedAt: string;
+};

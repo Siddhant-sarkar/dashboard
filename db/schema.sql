@@ -47,3 +47,63 @@ CREATE TABLE IF NOT EXISTS weekly_notes (
   content TEXT NOT NULL DEFAULT '',
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
+
+-- Health tracking --------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS workouts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  date TEXT NOT NULL, -- 'YYYY-MM-DD'
+  name TEXT, -- optional label, e.g. "Push day"
+  calories_burned INTEGER,
+  notes TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_workouts_date ON workouts (date);
+
+CREATE TABLE IF NOT EXISTS workout_sets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  workout_id INTEGER NOT NULL REFERENCES workouts(id) ON DELETE CASCADE,
+  exercise_name TEXT NOT NULL,
+  set_order INTEGER NOT NULL DEFAULT 0,
+  weight REAL, -- nullable for bodyweight exercises
+  weight_unit TEXT NOT NULL DEFAULT 'lb' CHECK (weight_unit IN ('lb', 'kg')),
+  reps INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_workout_sets_workout ON workout_sets (workout_id, set_order);
+
+-- Reference catalog of foods with known calories/macros, decoupled from the food log.
+CREATE TABLE IF NOT EXISTS foods (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  calories INTEGER NOT NULL, -- per serving
+  serving_size TEXT, -- freeform, e.g. "1 cup (240ml)"
+  protein_g REAL,
+  carbs_g REAL,
+  fat_g REAL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS food_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  food_id INTEGER REFERENCES foods(id) ON DELETE SET NULL, -- nullable: freeform entries aren't tied to the catalog
+  name TEXT NOT NULL, -- snapshot of the food name at log time
+  quantity REAL NOT NULL DEFAULT 1, -- number of servings
+  calories INTEGER NOT NULL, -- snapshot of total calories at log time (quantity * foods.calories)
+  meal TEXT CHECK (meal IS NULL OR meal IN ('breakfast', 'lunch', 'dinner', 'snack')),
+  date TEXT NOT NULL, -- 'YYYY-MM-DD'
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_food_logs_date ON food_logs (date);
+
+CREATE TABLE IF NOT EXISTS body_measurements (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  date TEXT NOT NULL UNIQUE, -- 'YYYY-MM-DD', one entry per day
+  weight REAL,
+  weight_unit TEXT NOT NULL DEFAULT 'lb' CHECK (weight_unit IN ('lb', 'kg')),
+  body_fat_pct REAL,
+  notes TEXT,
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
